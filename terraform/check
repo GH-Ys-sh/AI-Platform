@@ -1,0 +1,11 @@
+bash
+for h in control-plane worker-node; do
+  echo "== $h =="
+  ssh $h 'swapon --show | wc -l'                                  # 0 lines -> swap off
+  ssh $h 'lsmod | grep -E "overlay|br_netfilter" | wc -l'          # >= 2
+  ssh $h 'sysctl -n net.ipv4.ip_forward'                           # 1
+  ssh $h 'systemctl is-active containerd'                          # active
+  ssh $h 'grep -c "SystemdCgroup = true" /etc/containerd/config.toml' # 1
+  ssh $h 'kubeadm version -o short'                                # v1.36.x
+  ssh $h 'systemctl is-active iscsid'                              # active
+done
